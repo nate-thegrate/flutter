@@ -180,7 +180,7 @@ class AnimationSheetBuilder {
   ///
   ///  * [WidgetTester.pumpFrames], which renders a widget in a series of frames
   ///    with a fixed time interval.
-  Widget record(Widget child, {Key? key, bool recording = true}) {
+  Widget record(Widget child, {Object? key, bool recording = true}) {
     return _AnimationSheetRecorder(
       key: key,
       size: frameSize,

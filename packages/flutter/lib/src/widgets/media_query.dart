@@ -1494,7 +1494,7 @@ class MediaQuery extends InheritedModel<_MediaQueryAspect> {
   ///    [MediaQueryData.wordSpacingOverride], [MediaQueryData.paragraphSpacingOverride], the
   ///    affected properties of the [MediaQueryData].
   static Widget applyTextStyleOverrides({
-    Key? key,
+    Object? key,
     required double? lineHeightScaleFactorOverride,
     required double? letterSpacingOverride,
     required double? wordSpacingOverride,
@@ -1533,7 +1533,7 @@ class MediaQuery extends InheritedModel<_MediaQueryAspect> {
     'This constructor was deprecated in preparation for the upcoming multi-window support. '
     'This feature was deprecated after v3.7.0-32.0.pre.',
   )
-  static Widget fromWindow({Key? key, required Widget child}) {
+  static Widget fromWindow({Object? key, required Widget child}) {
     return _MediaQueryFromView(
       key: key,
       view: WidgetsBinding.instance.window,
@@ -1556,7 +1556,7 @@ class MediaQuery extends InheritedModel<_MediaQueryAspect> {
   ///
   /// The injected [MediaQuery] automatically updates when any of the data used
   /// to construct it changes.
-  static Widget fromView({Key? key, required FlutterView view, required Widget child}) {
+  static Widget fromView({Object? key, required FlutterView view, required Widget child}) {
     return _MediaQueryFromView(key: key, view: view, child: child);
   }
 
@@ -1568,7 +1568,7 @@ class MediaQuery extends InheritedModel<_MediaQueryAspect> {
   ///
   /// This can be used to prevent, for example, icon fonts from scaling as the
   /// user adjusts the platform's text scaling value.
-  static Widget withNoTextScaling({Key? key, required Widget child}) {
+  static Widget withNoTextScaling({Object? key, required Widget child}) {
     return Builder(
       key: key,
       builder: (BuildContext context) {
@@ -1593,7 +1593,7 @@ class MediaQuery extends InheritedModel<_MediaQueryAspect> {
   /// `minScaleFactor` equals `maxScaleFactor`, the scaler becomes
   /// `TextScaler.linear(minScaleFactor)`.
   static Widget withClampedTextScaling({
-    Key? key,
+    Object? key,
     double minScaleFactor = 0.0,
     double maxScaleFactor = double.infinity,
     required Widget child,

@@ -67,7 +67,7 @@ class SystemContextMenu extends StatefulWidget {
   /// Creates an instance of [SystemContextMenu] for the field indicated by the
   /// given [EditableTextState].
   factory SystemContextMenu.editableText({
-    Key? key,
+    Object? key,
     required EditableTextState editableTextState,
     List<IOSSystemContextMenuItem>? items,
   }) {

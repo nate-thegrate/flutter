@@ -109,7 +109,7 @@ class DefaultTextStyle extends InheritedTheme {
   /// replaced completely. To retain part of the original [textHeightBehavior],
   /// manually obtain the ambient [DefaultTextStyle] using [DefaultTextStyle.of].
   static Widget merge({
-    Key? key,
+    Object? key,
     TextStyle? style,
     TextAlign? textAlign,
     bool? softWrap,

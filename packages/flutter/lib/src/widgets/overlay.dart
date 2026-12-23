@@ -512,7 +512,7 @@ class Overlay extends StatefulWidget {
   /// creates an [Overlay] and puts the provided `child` in an [OverlayEntry]
   /// at the bottom of that newly created Overlay.
   static Widget wrap({
-    Key? key,
+    Object? key,
     Clip clipBehavior = Clip.hardEdge,
     bool alwaysSizeToContent = false,
     required Widget child,
@@ -1968,7 +1968,7 @@ class OverlayPortal extends StatefulWidget {
   /// returned by `overlayChildBuilder` to. Defaults to
   /// [OverlayChildLocation.nearestOverlay].
   OverlayPortal.overlayChildLayoutBuilder({
-    Key? key,
+    Object? key,
     required OverlayPortalController controller,
     required OverlayChildLayoutBuilder overlayChildBuilder,
     OverlayChildLocation overlayLocation = OverlayChildLocation.nearestOverlay,

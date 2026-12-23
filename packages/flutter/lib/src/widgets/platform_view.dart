@@ -674,7 +674,7 @@ class HtmlElementView extends StatelessWidget {
   /// used by the app to customize the element by adding attributes and styles.
   /// This method is called *before* the element is attached to the DOM.
   factory HtmlElementView.fromTagName({
-    Key? key,
+    Object? key,
     required String tagName,
     bool isVisible = true,
     ElementCreatedCallback? onElementCreated,

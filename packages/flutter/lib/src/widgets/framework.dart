@@ -315,8 +315,12 @@ class GlobalObjectKey<T extends State<StatefulWidget>> extends GlobalKey<T> {
 @pragma('track-creation-locations')
 abstract class Widget extends DiagnosticableTree {
   /// Initializes [key] for subclasses.
-  const Widget({this.key});
+  const Widget({this._key});
 
+  /// {@macro flutter.widgets.Widget.key}
+  final Object? _key;
+
+  /// {@template flutter.widgets.Widget.key}
   /// Controls how one widget replaces another widget in the tree.
   ///
   /// If the [runtimeType] and [key] properties of the two widgets are
@@ -336,10 +340,15 @@ abstract class Widget extends DiagnosticableTree {
   /// Generally, a widget that is the only child of another widget does not need
   /// an explicit key.
   ///
+  /// The [Widget.new] constructor accepts any [Object] as its `key` argument.
+  /// If that argument is already a [Key], [Widget.key] returns it unchanged.
+  /// Otherwise, [Widget.key] returns a [ValueKey<Object>] that wraps it.
+  ///
   /// See also:
   ///
   ///  * The discussions at [Key] and [GlobalKey].
-  final Key? key;
+  /// {@endtemplate}
+  Key? get key => _key is Key? ? _key : ValueKey<Object>(_key);
 
   /// Inflates this configuration to a concrete instance.
   ///

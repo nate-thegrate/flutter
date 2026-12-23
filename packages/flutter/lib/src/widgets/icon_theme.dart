@@ -27,7 +27,7 @@ class IconTheme extends InheritedTheme {
 
   /// Creates an icon theme that controls the properties of
   /// descendant widgets, and merges in the current icon theme, if any.
-  static Widget merge({Key? key, required IconThemeData data, required Widget child}) {
+  static Widget merge({Object? key, required IconThemeData data, required Widget child}) {
     return Builder(
       builder: (BuildContext context) {
         return IconTheme(

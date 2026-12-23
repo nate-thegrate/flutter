@@ -191,7 +191,7 @@ class TickerMode extends StatefulWidget {
   ///
   /// The given `enabled` and `forceFrames` override the ambient values when not null;
   /// otherwise the ambient values are preserved.
-  static Widget merge({Key? key, bool? enabled, bool? forceFrames, required Widget child}) {
+  static Widget merge({Object? key, bool? enabled, bool? forceFrames, required Widget child}) {
     return Builder(
       builder: (BuildContext context) {
         final _EffectiveTickerMode? parent = context

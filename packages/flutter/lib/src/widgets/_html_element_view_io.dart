@@ -12,7 +12,7 @@ extension HtmlElementViewImpl on HtmlElementView {
   /// Creates an [HtmlElementView] that renders a DOM element with the given
   /// [tagName].
   static HtmlElementView createFromTagName({
-    Key? key,
+    Object? key,
     required String tagName,
     bool isVisible = true,
     ElementCreatedCallback? onElementCreated,

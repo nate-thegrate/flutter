@@ -1313,7 +1313,7 @@ class ClipPath extends SingleChildRenderObjectWidget {
   /// Uses a [ShapeBorderClipper] to configure the [ClipPath] to clip to the
   /// given [ShapeBorder].
   static Widget shape({
-    Key? key,
+    Object? key,
     required ShapeBorder shape,
     Clip clipBehavior = Clip.antiAlias,
     Widget? child,
@@ -2625,8 +2625,7 @@ class CustomSingleChildLayout extends SingleChildRenderObjectWidget {
 /// [MultiChildLayoutDelegate.positionChild] methods use these identifiers.
 class LayoutId extends ParentDataWidget<MultiChildLayoutParentData> {
   /// Marks a child with a layout identifier.
-  LayoutId({Key? key, required this.id, required super.child})
-    : super(key: key ?? ValueKey<Object>(id));
+  const LayoutId({Object? key, required this.id, required super.child}) : super(key: key ?? id);
 
   /// An object representing the identity of this child.
   ///
@@ -4083,7 +4082,7 @@ sealed class _SemanticsBase extends SingleChildRenderObjectWidget {
   // Properties added to this constructor should be marked required
   // to enforce its subclasses add it to their constructors.
   _SemanticsBase({
-    Key? key,
+    Object? key,
     Widget? child,
     required bool container,
     required bool explicitChildNodes,
@@ -5015,7 +5014,7 @@ class Positioned extends ParentDataWidget<StackParentData> {
   ///
   ///  * [PositionedDirectional], which adapts to the ambient [Directionality].
   factory Positioned.directional({
-    Key? key,
+    Object? key,
     required TextDirection textDirection,
     double? start,
     double? top,

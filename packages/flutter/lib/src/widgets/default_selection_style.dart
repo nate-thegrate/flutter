@@ -56,7 +56,7 @@ class DefaultSelectionStyle extends InheritedTheme {
   /// Any Arguments that are not null replace the corresponding properties on the
   /// default selection style for the [BuildContext] where the widget is inserted.
   static Widget merge({
-    Key? key,
+    Object? key,
     Color? cursorColor,
     Color? selectionColor,
     MouseCursor? mouseCursor,

@@ -526,7 +526,7 @@ class Localizations extends StatefulWidget {
   /// entire app, specify [WidgetsApp.locale] or [WidgetsApp.localizationsDelegates]
   /// (or specify the same parameters for [MaterialApp]).
   factory Localizations.override({
-    Key? key,
+    Object? key,
     required BuildContext context,
     Locale? locale,
     List<LocalizationsDelegate<dynamic>>? delegates,

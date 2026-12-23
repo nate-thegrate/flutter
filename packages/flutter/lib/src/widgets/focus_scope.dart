@@ -149,7 +149,7 @@ class Focus extends StatefulWidget {
   /// Creates a Focus widget that uses the given [focusNode] as the source of
   /// truth for attributes on the node, rather than the attributes of this widget.
   const factory Focus.withExternalFocusNode({
-    Key? key,
+    Object? key,
     required Widget child,
     required FocusNode focusNode,
     FocusNode? parentNode,
@@ -820,7 +820,7 @@ class FocusScope extends Focus {
   /// source of truth for attributes on the node, rather than the attributes of
   /// this widget.
   const factory FocusScope.withExternalFocusNode({
-    Key? key,
+    Object? key,
     required Widget child,
     required FocusScopeNode focusScopeNode,
     FocusNode? parentNode,

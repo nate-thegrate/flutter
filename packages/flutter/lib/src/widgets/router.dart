@@ -387,7 +387,7 @@ class Router<T> extends StatefulWidget {
   /// [RouterConfig.routeInformationParser] must also not be
   /// null.
   factory Router.withConfig({
-    Key? key,
+    Object? key,
     required RouterConfig<T> config,
     String? restorationScopeId,
   }) {

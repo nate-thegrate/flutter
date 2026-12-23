@@ -50,9 +50,9 @@ Widget buildFrame(MultiChildLayoutDelegate delegate) {
   return Center(
     child: CustomMultiChildLayout(
       delegate: delegate,
-      children: <Widget>[
-        LayoutId(id: 0, child: const SizedBox(width: 150.0, height: 100.0)),
-        LayoutId(id: 1, child: const SizedBox(width: 100.0, height: 200.0)),
+      children: const <Widget>[
+        LayoutId(id: 0, child: SizedBox(width: 150.0, height: 100.0)),
+        LayoutId(id: 1, child: SizedBox(width: 100.0, height: 200.0)),
       ],
     ),
   );
@@ -213,13 +213,13 @@ void main() {
               id: 0,
               child: CustomMultiChildLayout(
                 delegate: delegate,
-                children: <Widget>[
-                  LayoutId(id: 0, child: const SizedBox(width: 150.0, height: 100.0)),
-                  LayoutId(id: 1, child: const SizedBox(width: 100.0, height: 200.0)),
+                children: const <Widget>[
+                  LayoutId(id: 0, child: SizedBox(width: 150.0, height: 100.0)),
+                  LayoutId(id: 1, child: SizedBox(width: 100.0, height: 200.0)),
                 ],
               ),
             ),
-            LayoutId(id: 1, child: const SizedBox(width: 100.0, height: 200.0)),
+            const LayoutId(id: 1, child: SizedBox(width: 100.0, height: 200.0)),
           ],
         ),
       ),
@@ -277,7 +277,7 @@ void main() {
       return Center(
         child: CustomMultiChildLayout(
           delegate: delegate,
-          children: <Widget>[LayoutId(id: 0, child: const SizedBox())],
+          children: const <Widget>[LayoutId(id: 0, child: SizedBox())],
         ),
       );
     }
