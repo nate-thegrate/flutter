@@ -354,6 +354,206 @@ void main() {
     expect(editable.debugNeedsLayout, isTrue);
   });
 
+  RenderEditable createEditable({
+    InlineSpan? text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 10.0, color: _black),
+    ),
+    bool obscureText = false,
+    Offset cursorOffset = .zero,
+    bool hasFocus = false,
+  }) {
+    return RenderEditable(
+      backgroundCursorColor: _grey,
+      textDirection: .ltr,
+      cursorColor: _red,
+      showCursor: ValueNotifier<bool>(true),
+      offset: .zero(),
+      textSelectionDelegate: _FakeEditableTextState(),
+      text: text,
+      obscureText: obscureText,
+      cursorOffset: cursorOffset,
+      hasFocus: hasFocus,
+      startHandleLayerLink: LayerLink(),
+      endHandleLayerLink: LayerLink(),
+      selection: const .collapsed(offset: 2),
+    );
+  }
+
+  Paragraph paintedParagraph(RenderEditable editable) {
+    final canvas = TestRecordingCanvas();
+    editable.paint(TestRecordingPaintingContext(canvas), Offset.zero);
+    final RecordedInvocation invocation = canvas.invocations.firstWhere(
+      (RecordedInvocation invocation) => invocation.invocation.memberName == #drawParagraph,
+    );
+    return invocation.invocation.positionalArguments.first as Paragraph;
+  }
+
+  test('Changing devicePixelRatio repaints the caret without relayout', () {
+    final RenderEditable editable = createEditable(cursorOffset: const Offset(0.4, 0));
+    layout(editable, phase: .paint);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    final Rect caretBefore = editable.getLocalRectForCaret(const TextPosition(offset: 2));
+
+    editable.devicePixelRatio = 2.0;
+    expect(editable.devicePixelRatio, 2.0);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isTrue);
+
+    // The caret is snapped to a different physical pixel.
+    final Rect caretAfter = editable.getLocalRectForCaret(const TextPosition(offset: 2));
+    expect(caretAfter.left, isNot(caretBefore.left));
+    pumpFrame(phase: .paint);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    expect(editable, paints..rect(color: _red, rect: caretAfter));
+
+    // Setting the same value is a no-op.
+    editable.devicePixelRatio = 2.0;
+    expect(editable.debugNeedsPaint, isFalse);
+  });
+
+  test('Changing enableInteractiveSelection updates semantics without relayout', () {
+    final SemanticsHandle semantics = TestRenderingFlutterBinding.instance.ensureSemantics();
+    final RenderEditable editable = createEditable(hasFocus: true);
+    layout(editable, phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+    var config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.onSetSelection, isNotNull);
+
+    editable.enableInteractiveSelection = false;
+    expect(editable.enableInteractiveSelection, isFalse);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    pumpFrame(phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+    config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.onSetSelection, isNull);
+
+    editable.enableInteractiveSelection = true;
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    pumpFrame(phase: .flushSemantics);
+    config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.onSetSelection, isNotNull);
+    semantics.dispose();
+  });
+
+  test('Changing obscuringCharacter updates semantics without relayout', () {
+    final SemanticsHandle semantics = TestRenderingFlutterBinding.instance.ensureSemantics();
+    final RenderEditable editable = createEditable(
+      text: const TextSpan(
+        text: '••••',
+        style: TextStyle(height: 1.0, fontSize: 10.0, color: _black),
+      ),
+      obscureText: true,
+    );
+    layout(editable, phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+    var config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.value, '••••');
+
+    editable.obscuringCharacter = '#';
+    expect(editable.obscuringCharacter, '#');
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.value, '####');
+    pumpFrame(phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+    semantics.dispose();
+  });
+
+  test('Changing text only relayouts when the change affects layout', () {
+    final SemanticsHandle semantics = TestRenderingFlutterBinding.instance.ensureSemantics();
+    final RenderEditable editable = createEditable();
+    layout(editable, phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+
+    // An equal span is a no-op.
+    editable.text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 10.0, color: _black),
+    );
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isFalse);
+
+    // A paint-only change repaints without relayout.
+    final Paragraph paragraphBefore = paintedParagraph(editable);
+    editable.text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 10.0, color: _blue),
+    );
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isTrue);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    pumpFrame(phase: .flushSemantics);
+    expect(paintedParagraph(editable), isNot(same(paragraphBefore)));
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+
+    // A metadata-only change updates semantics without relayout or repaint.
+    editable.text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 10.0, color: _blue),
+      mouseCursor: SystemMouseCursors.click,
+    );
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    pumpFrame(phase: .flushSemantics);
+
+    // A semantics label change updates semantics without relayout or repaint.
+    editable.text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 10.0, color: _blue),
+      mouseCursor: SystemMouseCursors.click,
+      semanticsLabel: 'label',
+    );
+    expect(editable.debugNeedsLayout, isFalse);
+    expect(editable.debugNeedsPaint, isFalse);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    final config = SemanticsConfiguration();
+    editable.describeSemanticsConfiguration(config);
+    expect(config.value, 'label');
+    pumpFrame(phase: .flushSemantics);
+
+    // A layout-affecting change relayouts.
+    editable.text = const TextSpan(
+      text: 'test',
+      style: TextStyle(height: 1.0, fontSize: 20.0, color: _blue),
+      mouseCursor: SystemMouseCursors.click,
+      semanticsLabel: 'label',
+    );
+    expect(editable.debugNeedsLayout, isTrue);
+    expect(editable.debugNeedsSemanticsUpdate, isTrue);
+    pumpFrame(phase: .flushSemantics);
+    expect(editable.debugNeedsLayout, isFalse);
+
+    editable.text = const TextSpan(
+      text: 'longer text',
+      style: TextStyle(height: 1.0, fontSize: 20.0, color: _blue),
+      mouseCursor: SystemMouseCursors.click,
+      semanticsLabel: 'label',
+    );
+    expect(editable.debugNeedsLayout, isTrue);
+    pumpFrame(phase: .flushSemantics);
+    semantics.dispose();
+  });
+
   test('Can read plain text', () {
     final TextSelectionDelegate delegate = _FakeEditableTextState();
     final editable = RenderEditable(
