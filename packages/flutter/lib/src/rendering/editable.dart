@@ -557,7 +557,7 @@ class RenderEditable extends RenderBox
       return;
     }
     _devicePixelRatio = value;
-    markNeedsLayout();
+    markNeedsPaint();
   }
 
   /// Character used for obscuring text if [obscureText] is true.
@@ -571,7 +571,8 @@ class RenderEditable extends RenderBox
     }
     assert(value.characters.length == 1);
     _obscuringCharacter = value;
-    markNeedsLayout();
+    _cachedAttributedValue = null;
+    markNeedsSemanticsUpdate();
   }
 
   /// Whether to hide the text being edited (e.g., for passwords).
@@ -776,15 +777,28 @@ class RenderEditable extends RenderBox
   AttributedString? _cachedAttributedValue;
   List<InlineSpanSemanticsInformation>? _cachedCombinedSemanticsInfos;
   set text(InlineSpan? value) {
-    if (_textPainter.text == value) {
+    final InlineSpan? oldText = _textPainter.text;
+    if (oldText == value) {
       return;
     }
-    _cachedLineBreakCount = null;
+    final RenderComparison comparison = oldText == null || value == null
+        ? .layout
+        : oldText.compareTo(value);
     _textPainter.text = value;
     _cachedAttributedValue = null;
     _cachedCombinedSemanticsInfos = null;
-    markNeedsLayout();
+    // [InlineSpan.compareTo] can report [RenderComparison.identical] for
+    // spans that differ only in metadata such as [TextSpan.semanticsLabel].
     markNeedsSemanticsUpdate();
+    switch (comparison) {
+      case .identical || .metadata:
+        break;
+      case .paint:
+        markNeedsPaint();
+      case .layout:
+        _cachedLineBreakCount = null;
+        markNeedsLayout();
+    }
   }
 
   TextPainter? _textIntrinsicsCache;
@@ -1212,7 +1226,6 @@ class RenderEditable extends RenderBox
       return;
     }
     _enableInteractiveSelection = value;
-    markNeedsLayout();
     markNeedsSemanticsUpdate();
   }
 
